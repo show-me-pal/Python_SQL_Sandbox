@@ -5,12 +5,12 @@ from datetime import datetime
 
 # 1. Database Access Config
 # Replace these placeholders with your Improvado/Database credentials
-DB_TYPE = 'postgresql'  # or 'mysql', 'bigquery', etc.
-USER = 'your_username'
-PASSWORD = 'your_password'
-HOST = 'your_host'
-PORT = '5432'
-DB_NAME = 'your_database'
+DB_TYPE = 'postgresql'  #db type, can be adjusted all of htese are examples
+USER = 'your_username' #db username
+PASSWORD = 'your_password' #db password
+HOST = 'your_host' #dbhost
+PORT = '5432' #dbport
+DB_NAME = 'your_database' #dbname
 
 def run_daily_sync():
     engine = create_engine(f"{DB_TYPE}://{USER}:{PASSWORD}@{HOST}:{PORT}/{DB_NAME}")
