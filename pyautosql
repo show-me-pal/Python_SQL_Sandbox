@@ -1,0 +1,72 @@
+#Documentation to create a phython script using a SQL engine to automate queires, this can be adjusted for various use cases and can increase efficency for teams that have to pull frequent SQL queries
+import pandas as pd
+from sqlalchemy import create_engine
+from datetime import datetime
+
+# 1. Database Access Config
+# Replace these placeholders with your Improvado/Database credentials
+DB_TYPE = 'postgresql'  # or 'mysql', 'bigquery', etc.
+USER = 'your_username'
+PASSWORD = 'your_password'
+HOST = 'your_host'
+PORT = '5432'
+DB_NAME = 'your_database'
+
+def run_daily_sync():
+    engine = create_engine(f"{DB_TYPE}://{USER}:{PASSWORD}@{HOST}:{PORT}/{DB_NAME}")
+    
+    # 2. Sample SQL Query, this is just using marking data
+    query = """
+    SELECT
+        'Facebook' AS platform,
+        date,
+        ad_set_id AS ad_group_id,
+        impressions,
+        clicks,
+        conversion AS conversions,
+        spend AS cost
+    FROM improvado.facebook_ads
+    
+    UNION ALL
+    
+    SELECT
+        'TikTok' AS platform,
+        date,
+        adgroup_id AS ad_group_id,
+        impressions,
+        clicks,
+        conversions,
+        cost
+    FROM improvado.tiktok_ads
+    
+    UNION ALL
+    
+    SELECT
+        'Google' AS platform,
+        date,
+        ad_group_id AS ad_group_id,
+        impressions,
+        clicks,
+        conversions,
+        cost
+    FROM improvado.google_ads;
+    """
+    
+    print(f"[{datetime.now()}] Fetching unified data...")
+    
+    try:
+        # 3. Execute and Load into a Dataframe
+        df = pd.read_sql(query, engine)
+        
+        # 4. Action: Save to a CSV for exporting to your team
+        filename = f"daily_marketing_report_{datetime.now().strftime('%Y-%m-%d')}.csv"
+        df.to_csv(filename, index=False)
+        
+        print(f"Success! Report generated: {filename}")
+        df.to_sql('unified_marketing_data', engine, if_exists='replace', index=False)
+        
+    except Exception as e:
+        print(f"Error occurred: {e}")
+
+if __name__ == "__main__":
+    run_daily_sync()
